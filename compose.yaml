@@ -1,0 +1,17 @@
+services:
+  ad-feature-bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18213:8000"
+    environment:
+      PYTHONPATH: /app/src
+      AFB_DB_PATH: /app/data/ad_feature_bridge.sqlite3
+      AFB_POLICY_PATH: /app/configs/feature_policy.json
+    volumes:
+      - afb_state:/app/data
+    restart: unless-stopped
+
+volumes:
+  afb_state:

@@ -1,0 +1,151 @@
+{
+  "dataset_name": "feed_rtb_baseline_v1_v2",
+  "schemas": [
+    {
+      "namespace": "feed_rtb_core",
+      "version": "v1",
+      "effective_from": 1735689600,
+      "effective_to": 1751328000,
+      "status": "ACTIVE",
+      "required_fields": [
+        "bid_floor_fen",
+        "dwell_ms",
+        "ad_quality",
+        "creative_ctr_prior",
+        "slot_pos"
+      ],
+      "optional_fields": [
+        "budget_fen",
+        "hist_tags"
+      ],
+      "defaults": {
+        "bid_floor_fen": 120.0,
+        "dwell_ms": 4200.0,
+        "ad_quality": 0.62,
+        "creative_ctr_prior": 0.030,
+        "slot_pos": 3.0,
+        "budget_fen": 50000.0
+      },
+      "field_mappings": {
+        "bid_floor_fen": {"target": "bid_floor_yuan", "scale": 0.01, "offset": 0.0},
+        "dwell_ms": {"target": "user_dwell_sec", "scale": 0.001, "offset": 0.0},
+        "ad_quality": {"target": "ad_quality_score", "scale": 1.0, "offset": 0.0},
+        "creative_ctr_prior": {"target": "creative_ctr_prior", "scale": 1.0, "offset": 0.0},
+        "slot_pos": {"target": "slot_position_decay", "scale": 0.15, "offset": 0.0}
+      }
+    },
+    {
+      "namespace": "feed_rtb_core",
+      "version": "v2",
+      "effective_from": 1751328000,
+      "effective_to": null,
+      "status": "ACTIVE",
+      "required_fields": [
+        "bid_floor_yuan",
+        "user_dwell_sec",
+        "ad_quality_score",
+        "creative_ctr_prior",
+        "slot_position_decay"
+      ],
+      "optional_fields": [
+        "budget_yuan",
+        "hist_tags",
+        "device_tier"
+      ],
+      "defaults": {
+        "bid_floor_yuan": 1.25,
+        "user_dwell_sec": 4.5,
+        "ad_quality_score": 0.65,
+        "creative_ctr_prior": 0.032,
+        "slot_position_decay": 0.45,
+        "budget_yuan": 500.0
+      },
+      "field_mappings": {
+        "bid_floor_yuan": {"target": "bid_floor_yuan", "scale": 1.0, "offset": 0.0},
+        "user_dwell_sec": {"target": "user_dwell_sec", "scale": 1.0, "offset": 0.0},
+        "ad_quality_score": {"target": "ad_quality_score", "scale": 1.0, "offset": 0.0},
+        "creative_ctr_prior": {"target": "creative_ctr_prior", "scale": 1.0, "offset": 0.0},
+        "slot_position_decay": {"target": "slot_position_decay", "scale": 1.0, "offset": 0.0}
+      }
+    }
+  ],
+  "historical_events": [
+    {"event_id": "ev_001", "ad_id": "ad_101", "user_id": "u_8801", "category": "ecommerce", "event_type": "impression", "event_ts": 1760000100, "bid_yuan": 1.40},
+    {"event_id": "ev_002", "ad_id": "ad_101", "user_id": "u_8802", "category": "ecommerce", "event_type": "impression", "event_ts": 1760000400, "bid_yuan": 1.35},
+    {"event_id": "ev_003", "ad_id": "ad_101", "user_id": "u_8802", "category": "ecommerce", "event_type": "click", "event_ts": 1760000420, "bid_yuan": 1.35},
+    {"event_id": "ev_004", "ad_id": "ad_101", "user_id": "u_8803", "category": "ecommerce", "event_type": "impression", "event_ts": 1760001200, "bid_yuan": 1.45},
+    {"event_id": "ev_005", "ad_id": "ad_101", "user_id": "u_8803", "category": "ecommerce", "event_type": "click", "event_ts": 1760001230, "bid_yuan": 1.45},
+    {"event_id": "ev_006", "ad_id": "ad_101", "user_id": "u_8803", "category": "ecommerce", "event_type": "conversion", "event_ts": 1760001500, "bid_yuan": 1.45},
+    {"event_id": "ev_007", "ad_id": "ad_101", "user_id": "u_8804", "category": "ecommerce", "event_type": "impression", "event_ts": 1760002800, "bid_yuan": 1.50},
+    {"event_id": "ev_008", "ad_id": "ad_101", "user_id": "u_8805", "category": "ecommerce", "event_type": "impression", "event_ts": 1760003100, "bid_yuan": 1.30},
+    {"event_id": "ev_009", "ad_id": "ad_202", "user_id": "u_9101", "category": "gaming", "event_type": "impression", "event_ts": 1760000500, "bid_yuan": 2.10},
+    {"event_id": "ev_010", "ad_id": "ad_202", "user_id": "u_9101", "category": "gaming", "event_type": "click", "event_ts": 1760000550, "bid_yuan": 2.10},
+    {"event_id": "ev_011", "ad_id": "ad_202", "user_id": "u_9102", "category": "gaming", "event_type": "impression", "event_ts": 1760002000, "bid_yuan": 2.25},
+    {"event_id": "ev_012", "ad_id": "ad_202", "user_id": "u_9103", "category": "gaming", "event_type": "impression", "event_ts": 1760002900, "bid_yuan": 2.05},
+    {"event_id": "ev_013", "ad_id": "ad_202", "user_id": "u_9103", "category": "gaming", "event_type": "click", "event_ts": 1760002915, "bid_yuan": 2.05},
+    {"event_id": "ev_014", "ad_id": "ad_303", "user_id": "u_9501", "category": "local_life", "event_type": "impression", "event_ts": 1760001000, "bid_yuan": 0.95},
+    {"event_id": "ev_015", "ad_id": "ad_303", "user_id": "u_9502", "category": "local_life", "event_type": "impression", "event_ts": 1760002400, "bid_yuan": 1.05},
+    {"event_id": "ev_016", "ad_id": "ad_303", "user_id": "u_9502", "category": "local_life", "event_type": "click", "event_ts": 1760002430, "bid_yuan": 1.05},
+    {"event_id": "ev_017", "ad_id": "ad_303", "user_id": "u_9502", "category": "local_life", "event_type": "conversion", "event_ts": 1760002700, "bid_yuan": 1.05}
+  ],
+  "baseline_feature_samples": [
+    {"bid_floor_yuan": 1.15, "user_dwell_sec": 3.8, "ad_quality_score": 0.61, "creative_ctr_prior": 0.029, "slot_position_decay": 0.30},
+    {"bid_floor_yuan": 1.25, "user_dwell_sec": 4.2, "ad_quality_score": 0.64, "creative_ctr_prior": 0.031, "slot_position_decay": 0.45},
+    {"bid_floor_yuan": 1.40, "user_dwell_sec": 4.9, "ad_quality_score": 0.68, "creative_ctr_prior": 0.034, "slot_position_decay": 0.30},
+    {"bid_floor_yuan": 1.10, "user_dwell_sec": 3.5, "ad_quality_score": 0.59, "creative_ctr_prior": 0.027, "slot_position_decay": 0.60},
+    {"bid_floor_yuan": 1.55, "user_dwell_sec": 5.3, "ad_quality_score": 0.72, "creative_ctr_prior": 0.038, "slot_position_decay": 0.15},
+    {"bid_floor_yuan": 1.30, "user_dwell_sec": 4.4, "ad_quality_score": 0.66, "creative_ctr_prior": 0.032, "slot_position_decay": 0.45},
+    {"bid_floor_yuan": 1.20, "user_dwell_sec": 4.0, "ad_quality_score": 0.63, "creative_ctr_prior": 0.030, "slot_position_decay": 0.30},
+    {"bid_floor_yuan": 1.48, "user_dwell_sec": 5.1, "ad_quality_score": 0.70, "creative_ctr_prior": 0.036, "slot_position_decay": 0.15},
+    {"bid_floor_yuan": 1.35, "user_dwell_sec": 4.6, "ad_quality_score": 0.65, "creative_ctr_prior": 0.033, "slot_position_decay": 0.45},
+    {"bid_floor_yuan": 1.22, "user_dwell_sec": 3.9, "ad_quality_score": 0.62, "creative_ctr_prior": 0.028, "slot_position_decay": 0.60}
+  ],
+  "live_bid_requests": [
+    {
+      "request_id": "req_demo_v1_01",
+      "ad_id": "ad_101",
+      "user_id": "u_8810",
+      "category": "ecommerce",
+      "source_version": "v1",
+      "request_ts": 1760003600,
+      "raw_features": {
+        "bid_floor_fen": 135,
+        "dwell_ms": 4800,
+        "ad_quality": 0.71,
+        "creative_ctr_prior": 0.035,
+        "slot_pos": 2,
+        "hist_tags": ["sneakers", "running", "apparel"]
+      }
+    },
+    {
+      "request_id": "req_demo_v2_02",
+      "ad_id": "ad_202",
+      "user_id": "u_9110",
+      "category": "gaming",
+      "source_version": "v2",
+      "request_ts": 1760003600,
+      "raw_features": {
+        "bid_floor_yuan": 2.15,
+        "user_dwell_sec": 5.6,
+        "ad_quality_score": 0.78,
+        "creative_ctr_prior": 0.044,
+        "slot_position_decay": 0.30,
+        "hist_tags": ["rpg", "strategy", "esports", "mobile_moba", "guild"]
+      }
+    },
+    {
+      "request_id": "req_demo_v1_partial_03",
+      "ad_id": "ad_303",
+      "user_id": "u_9510",
+      "category": "local_life",
+      "source_version": "v1",
+      "request_ts": 1760003600,
+      "raw_features": {
+        "bid_floor_fen": 108,
+        "ad_quality": 0.64,
+        "creative_ctr_prior": 0.031,
+        "hist_tags": ["dining"]
+      }
+    }
+  ]
+}

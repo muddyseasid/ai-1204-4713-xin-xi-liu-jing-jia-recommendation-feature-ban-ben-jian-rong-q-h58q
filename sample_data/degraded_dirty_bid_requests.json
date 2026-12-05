@@ -1,0 +1,66 @@
+{
+  "dataset_name": "degraded_dirty_bid_requests",
+  "future_leak_events": [
+    {"event_id": "ev_fut_01", "ad_id": "ad_101", "user_id": "u_9901", "category": "ecommerce", "event_type": "click", "event_ts": 1760003605, "bid_yuan": 1.80},
+    {"event_id": "ev_fut_02", "ad_id": "ad_101", "user_id": "u_9901", "category": "ecommerce", "event_type": "conversion", "event_ts": 1760003700, "bid_yuan": 1.80},
+    {"event_id": "ev_fut_03", "ad_id": "ad_101", "user_id": "u_9902", "category": "ecommerce", "event_type": "click", "event_ts": 1760004200, "bid_yuan": 2.10}
+  ],
+  "dirty_requests": [
+    {
+      "request_id": "req_dirty_missing_light_01",
+      "ad_id": "ad_101",
+      "user_id": "u_dirty_1",
+      "category": "ecommerce",
+      "source_version": "v2",
+      "request_ts": 1760003600,
+      "raw_features": {
+        "bid_floor_yuan": 1.45,
+        "ad_quality_score": 0.66,
+        "slot_position_decay": 0.30,
+        "hist_tags": ["running", "shoes"]
+      }
+    },
+    {
+      "request_id": "req_dirty_missing_static_02",
+      "ad_id": "ad_202",
+      "user_id": "u_dirty_2",
+      "category": "gaming",
+      "source_version": "v2",
+      "request_ts": 1760003600,
+      "raw_features": {
+        "bid_floor_yuan": 1.90
+      }
+    },
+    {
+      "request_id": "req_dirty_ood_extreme_03",
+      "ad_id": "ad_101",
+      "user_id": "u_dirty_3",
+      "category": "finance",
+      "source_version": "v2",
+      "request_ts": 1760003600,
+      "raw_features": {
+        "bid_floor_yuan": 980.0,
+        "user_dwell_sec": 36000.0,
+        "ad_quality_score": 42.0,
+        "creative_ctr_prior": 12.5,
+        "slot_position_decay": 9.0,
+        "hist_tags": ["vip_burst"]
+      }
+    },
+    {
+      "request_id": "req_dirty_constant_offset_04",
+      "ad_id": "ad_303",
+      "user_id": "u_dirty_4",
+      "category": "local_life",
+      "source_version": "v1",
+      "request_ts": 1760003600,
+      "raw_features": {
+        "bid_floor_fen": null,
+        "dwell_ms": "invalid_num",
+        "ad_quality": 0.55,
+        "creative_ctr_prior": 0.028,
+        "slot_pos": 4
+      }
+    }
+  ]
+}

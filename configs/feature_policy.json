@@ -1,0 +1,65 @@
+{
+  "policy_version": "2026.12.01",
+  "schema_namespace": "feed_rtb_core",
+  "pit_windows": {
+    "short_sec": 3600,
+    "long_sec": 86400,
+    "smoothing_alpha_ctr": 2.0,
+    "smoothing_beta_ctr": 48.0,
+    "smoothing_alpha_cvr": 1.0,
+    "smoothing_beta_cvr": 39.0
+  },
+  "compat_units": {
+    "bid_floor_fen_to_yuan": 0.01,
+    "dwell_ms_to_sec": 0.001,
+    "budget_fen_to_yuan": 0.01
+  },
+  "drift_thresholds": {
+    "psi_warn": 0.12,
+    "psi_critical": 0.25,
+    "csi_warn": 0.15,
+    "csi_critical": 0.30,
+    "zero_var_eps": 1e-12
+  },
+  "fallback_thresholds": {
+    "light_missing_ratio": 0.25,
+    "static_missing_ratio": 0.60,
+    "psi_trip_threshold": 0.25,
+    "ood_z_norm_threshold": 8.0,
+    "ood_max_abs_z_threshold": 6.0,
+    "ood_max_logit_threshold": 18.0
+  },
+  "calibration": {
+    "default_temperature": 1.65,
+    "min_temperature": 0.25,
+    "max_temperature": 8.0,
+    "ece_bins": 10
+  },
+  "category_priors": {
+    "ecommerce": {"ctr": 0.032, "cvr": 0.045, "ecpm": 26.5},
+    "gaming": {"ctr": 0.041, "cvr": 0.028, "ecpm": 31.2},
+    "local_life": {"ctr": 0.029, "cvr": 0.052, "ecpm": 22.8},
+    "education": {"ctr": 0.021, "cvr": 0.035, "ecpm": 38.4},
+    "finance": {"ctr": 0.018, "cvr": 0.060, "ecpm": 44.0},
+    "default": {"ctr": 0.025, "cvr": 0.030, "ecpm": 24.0}
+  },
+  "model_weights": {
+    "bias": -2.45,
+    "pit_ctr_1h": 3.10,
+    "pit_ctr_24h": 2.40,
+    "pit_cvr_24h": 2.85,
+    "bid_floor_yuan": -0.35,
+    "user_dwell_sec": 0.18,
+    "ad_quality_score": 1.45,
+    "creative_ctr_prior": 2.10,
+    "hist_tag_affinity": 0.95,
+    "slot_position_decay": -0.22
+  },
+  "light_feature_keys": [
+    "pit_ctr_24h",
+    "bid_floor_yuan",
+    "ad_quality_score",
+    "creative_ctr_prior",
+    "slot_position_decay"
+  ]
+}

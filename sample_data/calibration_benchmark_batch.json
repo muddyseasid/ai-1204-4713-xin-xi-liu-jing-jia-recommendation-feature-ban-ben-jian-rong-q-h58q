@@ -1,0 +1,25 @@
+{
+  "dataset_name": "calibration_benchmark_batch",
+  "calibration_pairs": [
+    {"raw_logit": -5.2, "label": 0},
+    {"raw_logit": -4.6, "label": 0},
+    {"raw_logit": -3.8, "label": 0},
+    {"raw_logit": -3.1, "label": 1},
+    {"raw_logit": -2.7, "label": 0},
+    {"raw_logit": -2.2, "label": 0},
+    {"raw_logit": -1.6, "label": 1},
+    {"raw_logit": -1.1, "label": 0},
+    {"raw_logit": -0.7, "label": 1},
+    {"raw_logit": -0.3, "label": 0},
+    {"raw_logit": 0.4, "label": 0},
+    {"raw_logit": 0.9, "label": 1},
+    {"raw_logit": 1.5, "label": 0},
+    {"raw_logit": 2.1, "label": 1},
+    {"raw_logit": 2.8, "label": 1},
+    {"raw_logit": 3.4, "label": 0},
+    {"raw_logit": 4.0, "label": 1},
+    {"raw_logit": 4.8, "label": 1},
+    {"raw_logit": 5.5, "label": 1},
+    {"raw_logit": 6.2, "label": 1}
+  ]
+}

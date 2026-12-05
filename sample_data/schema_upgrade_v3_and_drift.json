@@ -1,0 +1,45 @@
+{
+  "dataset_name": "schema_upgrade_v3_and_drift_pack",
+  "schema_v3": {
+    "namespace": "feed_rtb_core",
+    "version": "v3",
+    "effective_from": 1760010000,
+    "effective_to": null,
+    "status": "ACTIVE",
+    "required_fields": [
+      "floor_price_cny",
+      "session_dwell_sec",
+      "quality_index",
+      "creative_ctr_est",
+      "slot_decay_factor"
+    ],
+    "optional_fields": [
+      "hist_tags",
+      "traffic_channel"
+    ],
+    "defaults": {
+      "floor_price_cny": 1.30,
+      "session_dwell_sec": 4.6,
+      "quality_index": 0.67,
+      "creative_ctr_est": 0.033,
+      "slot_decay_factor": 0.40
+    },
+    "field_mappings": {
+      "floor_price_cny": {"target": "bid_floor_yuan", "scale": 1.0, "offset": 0.0},
+      "session_dwell_sec": {"target": "user_dwell_sec", "scale": 1.0, "offset": 0.0},
+      "quality_index": {"target": "ad_quality_score", "scale": 1.0, "offset": 0.0},
+      "creative_ctr_est": {"target": "creative_ctr_prior", "scale": 1.0, "offset": 0.0},
+      "slot_decay_factor": {"target": "slot_position_decay", "scale": 1.0, "offset": 0.0}
+    }
+  },
+  "drifted_feature_samples": [
+    {"bid_floor_yuan": 4.80, "user_dwell_sec": 0.9, "ad_quality_score": 0.25, "creative_ctr_prior": 0.008, "slot_position_decay": 0.90},
+    {"bid_floor_yuan": 5.20, "user_dwell_sec": 0.7, "ad_quality_score": 0.22, "creative_ctr_prior": 0.006, "slot_position_decay": 0.95},
+    {"bid_floor_yuan": 4.50, "user_dwell_sec": 1.1, "ad_quality_score": 0.28, "creative_ctr_prior": 0.009, "slot_position_decay": 0.85},
+    {"bid_floor_yuan": 5.60, "user_dwell_sec": 0.6, "ad_quality_score": 0.19, "creative_ctr_prior": 0.005, "slot_position_decay": 0.95},
+    {"bid_floor_yuan": 4.95, "user_dwell_sec": 0.8, "ad_quality_score": 0.24, "creative_ctr_prior": 0.007, "slot_position_decay": 0.90},
+    {"bid_floor_yuan": 5.10, "user_dwell_sec": 0.7, "ad_quality_score": 0.21, "creative_ctr_prior": 0.006, "slot_position_decay": 0.92},
+    {"bid_floor_yuan": 4.70, "user_dwell_sec": 1.0, "ad_quality_score": 0.27, "creative_ctr_prior": 0.008, "slot_position_decay": 0.88},
+    {"bid_floor_yuan": 5.40, "user_dwell_sec": 0.6, "ad_quality_score": 0.20, "creative_ctr_prior": 0.005, "slot_position_decay": 0.94}
+  ]
+}

@@ -1,0 +1,2 @@
+# Python 3.11 standard library only (zero third-party runtime dependencies).
+# Standard modules used: sqlite3, http.server, argparse, dataclasses, hashlib, json, math, statistics, threading, unittest.
