@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from ad_feature_bridge.auction_gate.service import AuctionGateService
 from ad_feature_bridge.bid_evaluator.service import BidEvaluatorService
 from ad_feature_bridge.compat_adapter.service import CompatAdapterService
 from ad_feature_bridge.core.feature_store import (
@@ -44,6 +45,7 @@ class BridgeRuntime:
         self.fallback = FallbackBlenderService(self.store, self.policy)
         self.evaluator = BidEvaluatorService(self.store, self.policy)
         self.digest = FeatureDigestService(self.store)
+        self.auction = AuctionGateService(self.store, self.policy)
 
     def close(self) -> None:
         self.store.close()
@@ -122,6 +124,94 @@ class BridgeRuntime:
             "bid_evaluation": eval_result.to_dict(),
             "decision_receipt": receipt.to_dict(),
         }
+
+    def clear_auction(self, auction_request: dict[str, Any]) -> dict[str, Any]:
+        """对同一曝光请求、同一广告位的多条候选执行联合过底价清出与幂等回执签发。
+
+        入参契约::
+
+            {
+              "request_id": "req_x",
+              "namespace": "feed_rtb_core",          # 可选
+              "candidates": [
+                {
+                  "ad_id": "ad_1", "slot_id": "slot_feed_1",
+                  "floor_ecpm": 20.0,                 # 广告位统一底价（元/千次）
+                  "cold_start_eligible": true,        # 业务显式授权冷启动保护
+                  "raw_request": { ...七阶段评估原始特征包... }   # 二选一
+                  # 或直接给 bid_ecpm / selected_tier / degraded / ood_rejected 等
+                }
+              ]
+            }
+        """
+        request_id = str(auction_request["request_id"])
+        ns = str(auction_request.get("namespace", self.namespace))
+
+        # 幂等优先：同一请求号重试直接回放唯一清出回执，绝不重算/改写
+        replay = self.auction.get_receipt(request_id)
+        if replay is not None:
+            return {"namespace": ns, "request_id": request_id, "auction_receipt": replay}
+
+        raw_candidates = auction_request.get("candidates") or []
+        if not raw_candidates:
+            raise ValueError("auction candidates must be non-empty")
+
+        candidates = []
+        per_candidate_eval: list[dict[str, Any]] = []
+        for item in raw_candidates:
+            slot_id = str(item["slot_id"])
+            if "raw_request" in item and item["raw_request"]:
+                raw_request = dict(item["raw_request"])
+                raw_request.setdefault("request_id", request_id)
+                raw_request.setdefault("ad_id", str(item["ad_id"]))
+                evaluated = self.evaluate_request(raw_request)
+                plan_dict = evaluated["fallback_plan"]
+                candidate = self.auction.build_candidate(
+                    adapted=self._rebuild_adapted(evaluated),
+                    plan=self._rebuild_plan(plan_dict),
+                    evaluation=self._rebuild_evaluation(evaluated["bid_evaluation"]),
+                    slot_id=slot_id,
+                    floor_ecpm=float(item["floor_ecpm"]),
+                    cold_start_eligible=bool(item.get("cold_start_eligible", False)),
+                )
+                per_candidate_eval.append(
+                    {
+                        "ad_id": candidate.ad_id,
+                        "slot_id": slot_id,
+                        "decision_receipt_id": evaluated["decision_receipt"]["receipt_id"],
+                    }
+                )
+            else:
+                payload = dict(item)
+                payload.setdefault("request_id", request_id)
+                candidate = self.auction.build_candidate_from_dict(payload)
+            candidates.append(candidate)
+
+        receipt = self.auction.clear_request(candidates, namespace=ns)
+        return {
+            "namespace": ns,
+            "request_id": request_id,
+            "evaluated_candidates": per_candidate_eval,
+            "auction_receipt": receipt.to_dict(),
+        }
+
+    @staticmethod
+    def _rebuild_adapted(evaluated: dict[str, Any]) -> Any:
+        from ad_feature_bridge.compat_adapter.contracts import AdaptedFeatureVector
+
+        return AdaptedFeatureVector(**evaluated["adapted_vector"])
+
+    @staticmethod
+    def _rebuild_plan(plan_dict: dict[str, Any]) -> Any:
+        from ad_feature_bridge.fallback_blender.contracts import BlendedFeaturePlan
+
+        return BlendedFeaturePlan(**plan_dict)
+
+    @staticmethod
+    def _rebuild_evaluation(eval_dict: dict[str, Any]) -> Any:
+        from ad_feature_bridge.bid_evaluator.contracts import BidEvaluationResult
+
+        return BidEvaluationResult(**eval_dict)
 
     def run_demo_scenario(self) -> dict[str, Any]:
         """执行标准演示场景：多版本适配、校准评分与 Schema v3 推进作废陈旧缓存。"""
@@ -253,6 +343,10 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--request-json", required=True, help="竞价请求 JSON 字符串或文件路径")
     ev.add_argument("--bootstrap", action="store_true", help="先加载样例基础 Schema 与事件")
 
+    ac = sub.add_parser("auction-clear", help="同请求同位置候选联合过底价清出并签发幂等回执")
+    ac.add_argument("--auction-json", required=True, help="清出请求 JSON 字符串或文件路径")
+    ac.add_argument("--bootstrap", action="store_true", help="先加载样例基础 Schema 与事件")
+
     dc = sub.add_parser("drift-check", help="对比基线与当前特征样本计算 PSI/CSI 漂移")
     dc.add_argument("--baseline-file", required=True, help="基线样本 JSON 路径")
     dc.add_argument("--current-file", required=True, help="当前观测样本 JSON 路径")
@@ -294,6 +388,11 @@ def main(argv: list[str] | None = None) -> int:
                 runtime.bootstrap_baseline()
             req_payload = _load_json_arg(args.request_json)
             result = runtime.evaluate_request(req_payload)
+        elif args.command == "auction-clear":
+            if args.bootstrap:
+                runtime.bootstrap_baseline()
+            auction_payload = _load_json_arg(args.auction_json)
+            result = runtime.clear_auction(auction_payload)
         elif args.command == "drift-check":
             base_data = _load_json_arg(args.baseline_file)
             curr_data = _load_json_arg(args.current_file)

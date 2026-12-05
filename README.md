@@ -6,7 +6,7 @@
 
 ## 核心能力与模块划分
 
-项目由 7 个物理隔离的业务子包与 1 个 SQLite WAL 状态存储层构成（零第三方依赖，兼容 Apple Silicon arm64 与 x86_64）：
+项目由 8 个物理隔离的业务子包与 1 个 SQLite WAL 状态存储层构成（零第三方依赖，兼容 Apple Silicon arm64 与 x86_64）：
 
 1. **`schema_registry`**：特征 Schema 版本注册、半开生效时间窗重叠检测与冲突标记、基于乐观锁的契约更新与平滑版本推进。
 2. **`pit_assembler`**：按请求曝光时刻严格 `event_ts < request_ts` 边界拼装 1h/24h 贝叶斯平滑 CTR/CVR，阻断未来点击/转化穿越。
@@ -15,6 +15,7 @@
 5. **`fallback_blender`**：依据缺失率、OOD Z 范数与持久化熔断开关自动切换 `FULL_FEATURES` → `LIGHT_FEATURES` → `STATIC_CATEGORY_PRIOR` 三级策略。
 6. **`bid_evaluator`**：极端 Logits（±300..±900）稳定 LogSumExp/Softmax/Logistic 评分、温度缩放降低 ECE、OOD 显式拒识与混长短序列批推理不变性。
 7. **`feature_digest`**：版本与配置摘要血缘追踪、防篡改降级兜底决策单持久化落库与训练-在线一致性核验台账。
+8. **`auction_gate`**：同一曝光请求、同一广告位候选联合过底价清出（低于底价/非有限出价/OOD 带原因码挡下）、降级与冷启动候选同场公平裁决（排序分保护不抬升真实出价、不补均值），以及请求号唯一约束下的幂等清出回执（重试只回放、不改写名单与出价）。
 
 详细契约与深度陷阱设计见 [docs/SPEC.md](docs/SPEC.md) 与 [docs/DEPTH.md](docs/DEPTH.md)。
 

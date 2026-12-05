@@ -61,5 +61,10 @@
     "ad_quality_score",
     "creative_ctr_prior",
     "slot_position_decay"
-  ]
+  ],
+  "auction_gate": {
+    "cold_start_rank_boost": 0.12,
+    "static_prior_rank_discount": 0.05,
+    "alternate_limit_per_slot": 2
+  }
 }

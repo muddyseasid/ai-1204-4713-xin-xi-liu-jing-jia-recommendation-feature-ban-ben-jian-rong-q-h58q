@@ -24,6 +24,8 @@ ROUTE_CATALOG: list[dict[str, str]] = [
     {"method": "POST", "path": "/api/schemas/promote", "summary": "基于乐观锁推进现役 Schema 版本并作废旧缓存"},
     {"method": "POST", "path": "/api/events", "summary": "写入历史广告曝光/点击/转化事件"},
     {"method": "POST", "path": "/api/evaluate", "summary": "实时竞价请求跨版本适配、降级与校准评分"},
+    {"method": "POST", "path": "/api/auction/clear", "summary": "同请求同位置候选联合过底价清出并签发幂等回执"},
+    {"method": "GET", "path": "/api/auction/receipt", "summary": "按请求号查询唯一清出回执（重试回放同一回执）"},
     {"method": "POST", "path": "/api/drift/check", "summary": "计算 PSI/CSI 分布漂移并可选联动熔断开关"},
     {"method": "GET", "path": "/api/fallback/switch", "summary": "读取当前命名空间持久化降级熔断开关"},
     {"method": "POST", "path": "/api/fallback/toggle", "summary": "基于乐观锁切换全局降级档位"},
@@ -92,6 +94,21 @@ def dispatch_request(
             req_body = payload.get("request", payload)
             result = runtime.evaluate_request(req_body, target_version=target_version)
             return HTTPStatus.OK, result
+
+        if verb == "POST" and path == "/api/auction/clear":
+            auction_body = payload.get("auction", payload)
+            result = runtime.clear_auction(auction_body)
+            # 重试回放同样返回 200，由回执内 replay=true 区分首签与回放
+            return HTTPStatus.OK, result
+
+        if verb == "GET" and path == "/api/auction/receipt":
+            request_id = query.get("request_id", [None])[0]
+            if not request_id:
+                return HTTPStatus.BAD_REQUEST, {"error": "invalid_request", "detail": "request_id is required"}
+            receipt = runtime.auction.get_receipt(request_id)
+            if receipt is None:
+                return HTTPStatus.NOT_FOUND, {"error": "not_found", "request_id": request_id}
+            return HTTPStatus.OK, {"request_id": request_id, "auction_receipt": receipt}
 
         if verb == "POST" and path == "/api/drift/check":
             ns = str(payload.get("namespace", runtime.namespace))

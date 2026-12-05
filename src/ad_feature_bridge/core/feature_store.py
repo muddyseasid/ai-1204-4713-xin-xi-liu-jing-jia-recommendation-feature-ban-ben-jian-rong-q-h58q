@@ -158,6 +158,20 @@ CREATE TABLE IF NOT EXISTS decision_receipts (
     payload_json TEXT NOT NULL,
     created_at REAL NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS auction_receipts (
+    receipt_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL UNIQUE,
+    namespace TEXT NOT NULL,
+    digest_hash TEXT NOT NULL,
+    total_candidates INTEGER NOT NULL,
+    total_eligible INTEGER NOT NULL,
+    total_rejected INTEGER NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_auction_receipts_ns ON auction_receipts(namespace, created_at);
 """
 
 
